@@ -685,5 +685,623 @@ renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
 </script>
+
+<style>
+/* V3.0 — Champagne Christmas */
+
+.paper {
+  position: relative;
+  max-width: 440px;
+  max-height: 85dvh;
+  padding: 38px 25px 26px;
+  border: 1px solid #bfa16b88;
+  background:
+    radial-gradient(ellipse at top,#30231555,transparent 65%),
+    linear-gradient(145deg,#19130e,#080708);
+  box-shadow: 0 0 80px #d6ac6422;
+  scrollbar-width: thin;
+  scrollbar-color: #8c7046 transparent;
+}
+
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid #bfa16b33;
+  pointer-events: none;
+}
+
+.paper .corner {
+  position: absolute;
+  color: #d8b77c;
+  font-size: 24px;
+  pointer-events: none;
+}
+
+.corner.tl {top: 10px;left: 12px}
+.corner.tr {top: 10px;right: 12px}
+.corner.bl {bottom: 10px;left: 12px}
+.corner.br {bottom: 10px;right: 12px}
+
+.paper h2 {
+  color: #f1d6a4;
+  font-size: 29px;
+  margin: 26px 0;
+}
+
+.paper .english-letter {
+  font-size: 16px;
+  line-height: 1.95;
+  font-style: italic;
+  white-space: normal;
+  color: #e5d2b4;
+}
+
+.paper .chinese-letter {
+  font-family: "Songti SC","STSong",
+    "Noto Serif CJK SC",serif;
+  font-size: 15px;
+  line-height: 2.25;
+  letter-spacing: 1px;
+  white-space: pre-line;
+  color: #e5d2b4;
+}
+
+.paper .letter-star {
+  color: #b89a65;
+  font-size: 20px;
+  margin: 22px 0;
+}
+
+.paper .christmas-greeting {
+  font-size: 20px;
+  font-style: italic;
+  color: #f0d3a0;
+  margin: 26px 0;
+}
+
+.paper .closing-quote {
+  border-top: 1px solid #bfa16b44;
+  padding-top: 22px;
+  font-size: 15px;
+  font-style: italic;
+  color: #c9ad7f;
+  line-height: 1.8;
+}
+
+.paper .signature {
+  text-align: right;
+  margin: 25px 4px;
+}
+
+.signature-name {
+  font-family: "Songti SC","STSong",serif;
+  font-size: 23px;
+  letter-spacing: 4px;
+  color: #e8c994;
+}
+
+.signature-date {
+  font-size: 11px;
+  font-style: italic;
+  color: #a9926d;
+  margin-top: 8px;
+}
+
+.paper .letter-part {
+  opacity: 0;
+  transform: translateY(9px);
+}
+
+.paper.show .letter-part {
+  animation: letterReveal 1.6s ease forwards;
+  animation-delay: var(--delay,0s);
+}
+
+@keyframes letterReveal {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#v3Decor {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 1.5s;
+}
+
+#v3Decor.active {
+  opacity: 1;
+}
+
+.v3-diamond {
+  position: absolute;
+  width: var(--size);
+  height: calc(var(--size) * 1.35);
+  filter: drop-shadow(0 0 8px #e5bd7866);
+  animation: diamondFloat var(--duration)
+    ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes diamondFloat {
+  0%,100% {
+    transform: translateY(-12px)
+      rotateY(0deg) rotateZ(-8deg);
+  }
+  50% {
+    transform: translateY(17px)
+      rotateY(180deg) rotateZ(8deg);
+  }
+}
+
+.v3-twinkle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #fff1cf;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #f7dca3,
+    0 0 18px #e8b76a;
+  animation: twinkle var(--duration)
+    ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes twinkle {
+  0%,100% {opacity: .05;transform: scale(.4)}
+  45% {opacity: .95;transform: scale(1.4)}
+  55% {opacity: .4;transform: scale(.8)}
+}
+
+#v3Ripples {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.v3-ripple {
+  position: absolute;
+  top: var(--heart-y,42%);
+  left: 50%;
+  width: 90px;
+  height: 90px;
+  border: 1px solid #dfb97966;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #dfb97922;
+  animation: rippleOut 2.2s ease-out forwards;
+}
+
+@keyframes rippleOut {
+  from {
+    transform: translate(-50%,-50%) scale(.8);
+    opacity: .55;
+  }
+  to {
+    transform: translate(-50%,-50%) scale(4.5);
+    opacity: 0;
+  }
+}
+
+#v3Track {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom) + 115px);
+  width: 100%;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #ad9876;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2s;
+}
+
+#v3Track.show {
+  opacity: .8;
+}
+
+#v3Close {
+  margin-top: 8px;
+  padding: 11px 22px;
+}
+
+#v3EnvelopeBack {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + 22px);
+  background: transparent;
+  border: none;
+  color: #ad9876;
+}
+
+@media(max-height: 650px) {
+  .paper {
+    padding: 25px 20px;
+  }
+  .paper h2 {
+    margin: 15px 0;
+  }
+  .paper .english-letter {
+    font-size: 14px;
+  }
+  .paper .letter-star {
+    margin: 12px 0;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .v3-diamond,.v3-twinkle {
+    animation: none;
+  }
+  .paper.show .letter-part {
+    animation-duration: .1s;
+    animation-delay: 0s;
+  }
+}
+</style>
+
+<script>
+(function(){
+
+const $ = id => document.getElementById(id);
+
+const music = $("music");
+
+music.src = "./music.m4a";
+music.loop = true;
+music.preload = "auto";
+
+let audioContext = null;
+let gainNode = null;
+let musicEnabled = true;
+let hasEntered = false;
+
+/* Music fade control */
+
+function prepareAudio(){
+  if(gainNode) return;
+
+  try {
+    const AudioContext =
+      window.AudioContext ||
+      window.webkitAudioContext;
+
+    if(!AudioContext) return;
+
+    audioContext = new AudioContext();
+
+    const source =
+      audioContext.createMediaElementSource(music);
+
+    gainNode = audioContext.createGain();
+
+    source.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+
+    gainNode.gain.value = 0;
+  } catch(e) {
+    console.log("Audio fade unavailable",e);
+  }
+}
+
+function fadeMusic(target,seconds){
+  if(gainNode && audioContext){
+    const now = audioContext.currentTime;
+    gainNode.gain.cancelScheduledValues(now);
+    gainNode.gain.setValueAtTime(
+      gainNode.gain.value,now
+    );
+    gainNode.gain.linearRampToValueAtTime(
+      target,now+seconds
+    );
+  }else{
+    try{
+      music.volume = target;
+    }catch(e){}
+  }
+}
+
+function playMusic(){
+  if(audioContext){
+    audioContext.resume().catch(()=>{});
+  }
+
+  music.play().then(()=>{
+    fadeMusic(1,3);
+    $("musicBtn").textContent = "♫";
+  }).catch(()=>{
+    $("musicBtn").textContent = "♪ Play";
+  });
+}
+
+/* Enter starts music */
+
+$("enter").addEventListener("click",()=>{
+  if(hasEntered) return;
+
+  hasEntered = true;
+  prepareAudio();
+  playMusic();
+
+  $("v3Decor").classList.add("active");
+  $("v3Track").classList.add("show");
+
+  setTimeout(()=>{
+    $("v3Track").classList.remove("show");
+  },7000);
+});
+
+/* Replace original music button */
+
+$("musicBtn").addEventListener("click",e=>{
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  if(music.paused){
+    musicEnabled = true;
+    playMusic();
+  }else{
+    musicEnabled = false;
+    music.pause();
+    $("musicBtn").textContent = "♪";
+  }
+},true);
+
+/* Final letter — confirmed text */
+
+$("paper").innerHTML = `
+  <span class="corner tl">✧</span>
+  <span class="corner tr">✧</span>
+  <span class="corner bl">✧</span>
+  <span class="corner br">✧</span>
+
+  <div class="eyebrow">
+    A CHRISTMAS LETTER
+  </div>
+
+  <h2 class="letter-part"
+      style="--delay:.15s">
+    Dear Savannah,
+  </h2>
+
+  <p class="english-letter letter-part"
+     style="--delay:.6s">
+    At times, when I couldn't stand it all,
+    I used to think of you. I'd think of you
+    living somewhere out there. You exist.
+    And that would get me through it all.
+  </p>
+
+  <div class="letter-star letter-part"
+       style="--delay:1.1s">✧</div>
+
+  <p class="chinese-letter letter-part"
+     style="--delay:1.5s">让我来保护你的孩子气，
+天马行空的想象
+和笑起来弯弯的眼睛。</p>
+
+  <p class="christmas-greeting letter-part"
+     style="--delay:2.3s">
+    Merry Christmas, Savannah.
+  </p>
+
+  <div class="closing-quote letter-part"
+       style="--delay:2.8s">
+    Among all the stars,<br>
+    this one is for you.
+  </div>
+
+  <div class="signature letter-part"
+       style="--delay:3.3s">
+    <div class="signature-name">龙龙</div>
+    <div class="signature-date">
+      December 25, 2026
+    </div>
+  </div>
+
+  <button id="v3Close"
+          class="letter-part"
+          style="--delay:3.8s">
+    Return to the stars
+  </button>
+
+  <span id="letterText" hidden></span>
+  <button id="closeLetter" hidden></button>
+`;
+
+/* Floating champagne diamonds */
+
+const decor = document.createElement("div");
+decor.id = "v3Decor";
+document.body.appendChild(decor);
+
+const diamondSVG = `
+<svg viewBox="0 0 60 82"
+     xmlns="http://www.w3.org/2000/svg">
+  <polygon points="30,2 57,25 30,79 3,25"
+    fill="#a17b43" fill-opacity=".6"
+    stroke="#e5c58d" stroke-width=".8"/>
+  <polygon points="30,2 42,25 30,79 18,25"
+    fill="#e4c18a" fill-opacity=".65"/>
+  <polygon points="30,2 3,25 18,25"
+    fill="#fff0cc" fill-opacity=".85"/>
+  <polygon points="30,2 57,25 42,25"
+    fill="#d3a96a"/>
+  <polygon points="3,25 18,25 30,79"
+    fill="#b28b50"/>
+  <polygon points="18,25 42,25 30,79"
+    fill="#ffe7b3" fill-opacity=".45"/>
+  <path d="M3 25H57 M30 2L18 25L30 79
+    M30 2L42 25L30 79"
+    fill="none" stroke="#ffe9bc"
+    stroke-width=".6"/>
+</svg>`;
+
+const locations = [
+  [12,29,17],
+  [81,24,20],
+  [8,53,13],
+  [87,49,16],
+  [20,67,19],
+  [76,69,14],
+  [25,19,11],
+  [70,34,12]
+];
+
+locations.forEach((p,i)=>{
+  const d = document.createElement("div");
+  d.className = "v3-diamond";
+  d.style.left = p[0]+"%";
+  d.style.top = p[1]+"%";
+  d.style.setProperty("--size",p[2]+"px");
+  d.style.setProperty("--duration",
+    (6+i*.8)+"s");
+  d.style.setProperty("--delay",
+    (-i*1.3)+"s");
+  d.innerHTML = diamondSVG;
+  decor.appendChild(d);
+});
+
+/* Random twinkling stardust */
+
+for(let i=0;i<65;i++){
+  const s = document.createElement("span");
+  s.className = "v3-twinkle";
+  s.style.left = Math.random()*100+"%";
+  s.style.top = Math.random()*100+"%";
+  s.style.setProperty("--duration",
+    (2+Math.random()*5)+"s");
+  s.style.setProperty("--delay",
+    (-Math.random()*7)+"s");
+  decor.appendChild(s);
+}
+
+/* Heartbeat ripples */
+
+const ripples = document.createElement("div");
+ripples.id = "v3Ripples";
+document.body.appendChild(ripples);
+
+let rippleTimer = null;
+let secondPulse = null;
+
+function createRipple(){
+  const r = document.createElement("div");
+  r.className = "v3-ripple";
+  ripples.appendChild(r);
+  setTimeout(()=>r.remove(),2300);
+}
+
+function updateHeartPosition(){
+  const aspect = innerWidth/innerHeight;
+  const z = Math.max(22,13.5/aspect);
+  const halfHeight =
+    z*Math.tan(43*Math.PI/360);
+  const y = 50-
+    (2.25-.7)/halfHeight*50;
+
+  ripples.style.setProperty(
+    "--heart-y",y+"%"
+  );
+}
+
+updateHeartPosition();
+window.addEventListener(
+  "resize",updateHeartPosition
+);
+
+function startRipples(){
+  if(rippleTimer) return;
+
+  function beat(){
+    createRipple();
+    secondPulse = setTimeout(
+      createRipple,210
+    );
+  }
+
+  beat();
+  rippleTimer = setInterval(beat,1450);
+}
+
+function stopRipples(){
+  clearInterval(rippleTimer);
+  clearTimeout(secondPulse);
+  rippleTimer = null;
+  ripples.innerHTML = "";
+}
+
+const finalObserver = new MutationObserver(()=>{
+  const visible =
+    $("final").classList.contains("show");
+
+  if(visible){
+    startRipples();
+  }else{
+    stopRipples();
+  }
+});
+
+finalObserver.observe($("final"),{
+  attributes:true,
+  attributeFilter:["class"]
+});
+
+/* Letter music and closing controls */
+
+const envelopeBack =
+  document.createElement("button");
+
+envelopeBack.id = "v3EnvelopeBack";
+envelopeBack.textContent = "← Return";
+$("letter").appendChild(envelopeBack);
+
+function closeFinalLetter(){
+  $("letter").classList.remove("open");
+
+  if(musicEnabled && !music.paused){
+    fadeMusic(1,2.5);
+  }
+}
+
+$("v3Close").onclick = closeFinalLetter;
+envelopeBack.onclick = closeFinalLetter;
+
+const letterObserver = new MutationObserver(()=>{
+  const opened =
+    $("letter").classList.contains("open");
+
+  if(opened){
+    if(!music.paused) fadeMusic(.6,2);
+    $("paper").scrollTop = 0;
+  }else{
+    if(musicEnabled && !music.paused){
+      fadeMusic(1,2.5);
+    }
+  }
+});
+
+letterObserver.observe($("letter"),{
+  attributes:true,
+  attributeFilter:["class"]
+});
+
+/* Music title */
+
+const track = document.createElement("div");
+track.id = "v3Track";
+track.textContent =
+  "♫ DO 4 LOVE · SNOH AALEGRA";
+
+document.body.appendChild(track);
+
+})();
+</script>
 </body>
 </html>
