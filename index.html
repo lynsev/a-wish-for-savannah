@@ -3,420 +3,356 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07101e">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07101c">
 <title>A Christmas Wish for Savannah</title>
 
 <style>
 :root {
-  --silver: #eaf4ff;
-  --blue: #a9c9e8;
-  --deep: #07101e;
+  --silver:#e8f3ff;
+  --blue:#b9d7f1;
 }
 
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
 }
 
-html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: var(--deep);
-  color: var(--silver);
-  font-family: "Helvetica Neue", Arial, sans-serif;
+html,body {
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#07101c;
+  color:var(--silver);
+  font-family:"Helvetica Neue",Arial,sans-serif;
 }
 
-body {
-  position: relative;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Winter background */
 #background {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
+  position:fixed;
+  inset:0;
+  z-index:0;
   background:
-    linear-gradient(
-      180deg,
-      rgba(3, 10, 23, .36),
-      rgba(4, 13, 27, .20) 48%,
-      rgba(3, 9, 19, .78)
-    ),
-    url("./winter-bg.jpg") center center / cover no-repeat;
-  transform: scale(1.035);
-  animation: backgroundBreath 28s ease-in-out infinite alternate;
+    linear-gradient(180deg,rgba(3,10,23,.34),rgba(3,10,23,.2) 45%,rgba(2,7,16,.75)),
+    url("./winter-bg.jpg") center center/cover no-repeat;
+  animation:bgMove 30s ease-in-out infinite alternate;
 }
 
-@keyframes backgroundBreath {
-  from { transform: scale(1.035); }
-  to { transform: scale(1.10); }
+@keyframes bgMove {
+  from {transform:scale(1.02)}
+  to {transform:scale(1.09)}
 }
 
-/* Dark cinematic vignette */
 #vignette {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
   background:
-    radial-gradient(ellipse at 50% 43%,
-      transparent 20%,
-      rgba(3, 9, 20, .12) 58%,
-      rgba(2, 6, 15, .58) 100%),
-    linear-gradient(0deg,
-      rgba(2, 7, 16, .42),
-      transparent 40%,
-      rgba(2, 7, 16, .18));
+    radial-gradient(ellipse at center,transparent 20%,rgba(2,7,17,.5) 100%),
+    linear-gradient(0deg,rgba(2,7,16,.35),transparent 45%);
 }
 
-/* Subtle aurora */
 .aurora {
-  position: fixed;
-  z-index: 2;
-  pointer-events: none;
-  width: 75vw;
-  height: 35vh;
-  top: 5%;
-  left: 12%;
-  border-radius: 50%;
-  filter: blur(65px);
-  opacity: .12;
-  background: linear-gradient(
-    110deg,
-    transparent,
-    rgba(150, 215, 235, .42),
-    rgba(190, 220, 245, .18),
-    transparent
-  );
-  transform: rotate(-12deg);
-  animation: auroraMove 24s ease-in-out infinite alternate;
+  position:fixed;
+  z-index:2;
+  pointer-events:none;
+  top:4%;
+  left:10%;
+  width:80%;
+  height:34%;
+  border-radius:50%;
+  filter:blur(65px);
+  opacity:.12;
+  background:linear-gradient(110deg,transparent,rgba(155,215,235,.5),rgba(205,230,255,.2),transparent);
+  animation:aurora 25s ease-in-out infinite alternate;
 }
 
-@keyframes auroraMove {
-  0% {
-    transform: translate(-7%, 0) rotate(-12deg) scaleX(.9);
-    opacity: .08;
-  }
-  100% {
-    transform: translate(8%, 12%) rotate(8deg) scaleX(1.15);
-    opacity: .17;
-  }
+@keyframes aurora {
+  from {transform:translate(-5%,0) rotate(-10deg) scaleX(.9);opacity:.07}
+  to {transform:translate(7%,10%) rotate(8deg) scaleX(1.1);opacity:.16}
 }
 
-/* Three.js */
 #scene {
-  position: fixed;
-  inset: 0;
-  z-index: 3;
+  position:fixed;
+  inset:0;
+  z-index:3;
 }
 
 #scene canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
+  width:100%;
+  height:100%;
+  display:block;
 }
 
-/* Snow overlay */
 #snow {
-  position: fixed;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
+  position:fixed;
+  inset:0;
+  z-index:4;
+  pointer-events:none;
 }
 
-/* Intro */
 #intro {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 25px;
-  background: rgba(3, 9, 20, .28);
-  backdrop-filter: blur(2px);
-  transition: opacity 1.5s ease, visibility 1.5s;
+  position:fixed;
+  inset:0;
+  z-index:10;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:25px;
+  background:rgba(3,9,20,.2);
+  transition:opacity 1.5s,visibility 1.5s;
 }
 
 #intro.hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
 }
 
 .intro-kicker {
-  font-size: 10px;
-  letter-spacing: 7px;
-  color: rgba(221, 238, 255, .72);
-  margin-bottom: 25px;
+  font-size:10px;
+  letter-spacing:7px;
+  color:rgba(225,240,255,.7);
+  margin-bottom:25px;
 }
 
 .intro-title {
-  font-family: Georgia, serif;
-  font-weight: 300;
-  font-size: clamp(35px, 8vw, 66px);
-  letter-spacing: 2px;
-  line-height: 1.18;
-  text-shadow: 0 0 35px rgba(190, 220, 255, .3);
+  font-family:Georgia,serif;
+  font-size:clamp(36px,8vw,66px);
+  font-weight:300;
+  letter-spacing:2px;
+  line-height:1.2;
+  text-shadow:0 0 35px rgba(190,220,255,.3);
 }
 
 .intro-title span {
-  display: block;
-  font-size: .53em;
-  letter-spacing: 8px;
-  margin-top: 14px;
+  display:block;
+  font-size:.52em;
+  letter-spacing:8px;
+  margin-top:14px;
 }
 
 .intro-line {
-  width: 45px;
-  height: 1px;
-  background: rgba(220, 238, 255, .65);
-  margin: 32px 0;
+  width:45px;
+  height:1px;
+  background:rgba(220,238,255,.6);
+  margin:32px 0;
 }
 
 #enter {
-  appearance: none;
-  border: 1px solid rgba(222, 239, 255, .48);
-  background: rgba(210, 230, 255, .045);
-  color: #eff7ff;
-  padding: 14px 38px;
-  border-radius: 40px;
-  letter-spacing: 5px;
-  font-size: 10px;
-  cursor: pointer;
-  backdrop-filter: blur(12px);
-  transition: .4s;
+  appearance:none;
+  -webkit-appearance:none;
+  position:relative;
+  z-index:12;
+  border:1px solid rgba(222,239,255,.55);
+  background:rgba(210,230,255,.07);
+  color:#eff7ff;
+  padding:15px 42px;
+  border-radius:40px;
+  letter-spacing:5px;
+  font-size:11px;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  backdrop-filter:blur(12px);
 }
 
 #enter:active {
-  background: rgba(220, 240, 255, .2);
-  transform: scale(.96);
+  background:rgba(220,240,255,.2);
+  transform:scale(.96);
 }
 
-/* Top label */
 #top-label {
-  position: fixed;
-  top: max(30px, env(safe-area-inset-top));
-  left: 0;
-  width: 100%;
-  z-index: 6;
-  text-align: center;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 2s;
+  position:fixed;
+  z-index:6;
+  top:max(30px,env(safe-area-inset-top));
+  left:0;
+  width:100%;
+  text-align:center;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 2s;
 }
 
 #top-label.visible {
-  opacity: 1;
+  opacity:1;
 }
 
 #top-label small {
-  display: block;
-  font-size: 9px;
-  letter-spacing: 6px;
-  color: rgba(222, 239, 255, .68);
+  display:block;
+  font-size:9px;
+  letter-spacing:6px;
+  color:rgba(222,239,255,.7);
 }
 
 #top-label strong {
-  display: block;
-  margin-top: 9px;
-  font-family: Georgia, serif;
-  font-weight: 300;
-  font-size: 17px;
-  letter-spacing: 4px;
+  display:block;
+  margin-top:9px;
+  font-family:Georgia,serif;
+  font-weight:300;
+  font-size:17px;
+  letter-spacing:4px;
 }
 
-/* Bottom controls */
 #controls {
-  position: fixed;
-  z-index: 7;
-  bottom: max(35px, env(safe-area-inset-bottom));
-  left: 0;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  gap: 13px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 1.5s;
+  position:fixed;
+  z-index:7;
+  bottom:max(35px,env(safe-area-inset-bottom));
+  left:0;
+  width:100%;
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 1.5s;
 }
 
 #controls.visible {
-  opacity: 1;
-  pointer-events: auto;
+  opacity:1;
+  pointer-events:auto;
 }
 
 .control {
-  border: 1px solid rgba(221, 239, 255, .27);
-  background: rgba(12, 25, 42, .3);
-  color: rgba(234, 245, 255, .86);
-  backdrop-filter: blur(15px);
-  border-radius: 30px;
-  padding: 12px 20px;
-  font-size: 9px;
-  letter-spacing: 3px;
-  cursor: pointer;
-  transition: .35s;
+  border:1px solid rgba(221,239,255,.3);
+  background:rgba(12,25,42,.38);
+  color:rgba(234,245,255,.9);
+  backdrop-filter:blur(15px);
+  border-radius:30px;
+  padding:12px 17px;
+  font-size:9px;
+  letter-spacing:2px;
+  cursor:pointer;
 }
 
-.control:active {
-  background: rgba(220, 240, 255, .18);
-}
-
-/* Wish text */
 #wish-title {
-  position: fixed;
-  z-index: 6;
-  left: 0;
-  width: 100%;
-  bottom: 105px;
-  text-align: center;
-  font-family: Georgia, serif;
-  font-size: 12px;
-  letter-spacing: 5px;
-  color: rgba(228, 241, 255, .75);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 1.5s;
+  position:fixed;
+  z-index:6;
+  bottom:105px;
+  left:0;
+  width:100%;
+  text-align:center;
+  font-family:Georgia,serif;
+  font-size:12px;
+  letter-spacing:5px;
+  color:rgba(228,241,255,.8);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 1.5s;
 }
 
 #wish-title.visible {
-  opacity: 1;
+  opacity:1;
 }
 
-/* Letter */
 #letter-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 22px;
-  background: rgba(3, 9, 19, .78);
-  backdrop-filter: blur(18px);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 1.2s, visibility 1.2s;
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:22px;
+  background:rgba(3,9,19,.8);
+  backdrop-filter:blur(18px);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity 1.2s,visibility 1.2s;
 }
 
 #letter-screen.open {
-  opacity: 1;
-  visibility: visible;
+  opacity:1;
+  visibility:visible;
 }
 
 .letter {
-  position: relative;
-  width: min(100%, 470px);
-  max-height: 82vh;
-  overflow-y: auto;
-  padding: 42px 30px;
-  border: 1px solid rgba(218, 237, 255, .2);
-  background:
-    linear-gradient(145deg,
-      rgba(238, 246, 255, .105),
-      rgba(190, 215, 242, .035));
-  box-shadow:
-    0 20px 80px rgba(0, 0, 0, .38),
-    inset 0 0 45px rgba(210, 230, 255, .025);
-  border-radius: 3px;
-  color: #e9f2fc;
-  scrollbar-width: none;
+  width:min(100%,470px);
+  max-height:82vh;
+  overflow-y:auto;
+  padding:40px 29px;
+  border:1px solid rgba(218,237,255,.22);
+  background:linear-gradient(145deg,rgba(238,246,255,.11),rgba(190,215,242,.035));
+  box-shadow:0 20px 80px rgba(0,0,0,.4);
+  border-radius:3px;
+  color:#e9f2fc;
+  scrollbar-width:none;
 }
 
 .letter::-webkit-scrollbar {
-  display: none;
+  display:none;
 }
 
 .letter-date {
-  font-size: 9px;
-  letter-spacing: 4px;
-  color: rgba(211, 231, 252, .63);
-  text-align: center;
-  margin-bottom: 35px;
+  font-size:9px;
+  letter-spacing:4px;
+  color:rgba(211,231,252,.65);
+  text-align:center;
+  margin-bottom:35px;
 }
 
 .letter-heading {
-  font-family: Georgia, serif;
-  font-weight: 300;
-  font-size: 28px;
-  text-align: center;
-  letter-spacing: 1px;
-  margin-bottom: 30px;
+  font-family:Georgia,serif;
+  font-weight:300;
+  font-size:28px;
+  text-align:center;
+  margin-bottom:30px;
 }
 
 .letter-divider {
-  width: 35px;
-  height: 1px;
-  margin: 0 auto 30px;
-  background: rgba(220, 239, 255, .55);
+  width:35px;
+  height:1px;
+  margin:0 auto 30px;
+  background:rgba(220,239,255,.55);
 }
 
 .letter p {
-  font-family: Georgia, "Songti SC", serif;
-  font-size: 14px;
-  line-height: 2.1;
-  font-weight: 300;
-  color: rgba(239, 246, 255, .88);
-  margin-bottom: 24px;
+  font-family:Georgia,"Songti SC",serif;
+  font-size:14px;
+  line-height:2.1;
+  color:rgba(239,246,255,.9);
+  margin-bottom:24px;
 }
 
 .letter .chinese {
-  font-family: "Songti SC", serif;
-  line-height: 2.3;
-  letter-spacing: 1px;
+  font-family:"Songti SC",serif;
+  line-height:2.3;
+  letter-spacing:1px;
 }
 
 .signature {
-  margin-top: 35px;
-  text-align: right;
-  font-family: Georgia, serif;
-  font-size: 15px;
-  letter-spacing: 2px;
-  color: #dcecff;
+  margin-top:35px;
+  text-align:right;
+  font-family:Georgia,serif;
+  font-size:15px;
+  letter-spacing:2px;
 }
 
 .merry {
-  text-align: center;
-  font-size: 10px;
-  letter-spacing: 5px;
-  margin-top: 38px;
-  color: rgba(220, 239, 255, .7);
+  text-align:center;
+  font-size:10px;
+  letter-spacing:5px;
+  margin-top:38px;
+  color:rgba(220,239,255,.75);
 }
 
 #close-letter {
-  display: block;
-  margin: 30px auto 0;
-  background: transparent;
-  border: 1px solid rgba(225, 239, 255, .35);
-  color: rgba(231, 243, 255, .85);
-  padding: 10px 24px;
-  border-radius: 30px;
-  font-size: 9px;
-  letter-spacing: 3px;
+  display:block;
+  margin:30px auto 0;
+  background:transparent;
+  border:1px solid rgba(225,239,255,.35);
+  color:#e7f3ff;
+  padding:10px 24px;
+  border-radius:30px;
+  font-size:9px;
+  letter-spacing:3px;
 }
 
-@media (max-width: 480px) {
-  .letter {
-    padding: 35px 25px;
-  }
-  .letter p {
-    font-size: 13px;
-  }
-  #controls {
-    gap: 8px;
-  }
-  .control {
-    padding: 11px 14px;
-    font-size: 8px;
-    letter-spacing: 2px;
-  }
+@media(max-width:480px) {
+  .letter {padding:34px 24px}
+  .letter p {font-size:13px}
+  .control {padding:11px 13px;font-size:8px}
 }
 </style>
 </head>
@@ -437,7 +373,7 @@ body {
     <span>FOR SAVANNAH</span>
   </div>
   <div class="intro-line"></div>
-  <button id="enter">ENTER</button>
+  <button id="enter" type="button">ENTER</button>
 </div>
 
 <div id="top-label">
@@ -459,476 +395,352 @@ body {
     <div class="letter-heading">Dear Savannah,</div>
     <div class="letter-divider"></div>
 
-    <p>
-      At times, when I couldn't stand it all, I used to think of you. I'd think of you living somewhere out there. You exist. And that would get me through it all.
-    </p>
+    <p>At times, when I couldn't stand it all, I used to think of you. I'd think of you living somewhere out there. You exist. And that would get me through it all.</p>
 
-    <p class="chinese">
-      让我来保护你的孩子气，天马行空的想象和笑起来弯弯的眼睛
-    </p>
+    <p class="chinese">让我来保护你的孩子气，天马行空的想象和笑起来弯弯的眼睛</p>
 
     <div class="signature">龙龙</div>
     <div class="merry">MERRY CHRISTMAS.</div>
 
-    <button id="close-letter">CLOSE</button>
+    <button id="close-letter" type="button">CLOSE</button>
   </div>
 </div>
 
 <audio id="music" src="./music.m4a" loop preload="auto"></audio>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
-
+<!-- ENTER 独立运行，不依赖 Three.js -->
 <script>
-(() => {
-  const container = document.getElementById("scene");
-  const isMobile = window.innerWidth < 700;
-
-  const scene = new THREE.Scene();
-
-  const camera = new THREE.PerspectiveCamera(
-    45,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    100
-  );
-  camera.position.set(0, 0, 8.5);
-
-  const renderer = new THREE.WebGLRenderer({
-    alpha: true,
-    antialias: !isMobile,
-    powerPreference: "high-performance"
-  });
-
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setClearColor(0x000000, 0);
-  container.appendChild(renderer.domElement);
-
-  const COUNT = isMobile ? 6500 : 10500;
-
-  const treePositions = new Float32Array(COUNT * 3);
-  const heartPositions = new Float32Array(COUNT * 3);
-  const currentPositions = new Float32Array(COUNT * 3);
-  const randomSizes = new Float32Array(COUNT);
-
-  // Tree particles: silver particles spiral upward.
-  for (let i = 0; i < COUNT; i++) {
-    const t = Math.random();
-    const height = t * 3.7 - 1.85;
-
-    const radius = (1 - t) * 1.55;
-    const turns = 7.5;
-    const angle = t * Math.PI * 2 * turns
-      + Math.random() * 0.55;
-
-    const r = radius * (0.28 + Math.random() * 0.85);
-
-    treePositions[i * 3] = Math.cos(angle) * r;
-    treePositions[i * 3 + 1] = height;
-    treePositions[i * 3 + 2] = Math.sin(angle) * r * 0.48;
-
-    currentPositions[i * 3] = treePositions[i * 3];
-    currentPositions[i * 3 + 1] = treePositions[i * 3 + 1];
-    currentPositions[i * 3 + 2] = treePositions[i * 3 + 2];
-
-    randomSizes[i] = Math.random();
-  }
-
-  // Heart shape.
-  for (let i = 0; i < COUNT; i++) {
-    const t = Math.random() * Math.PI * 2;
-
-    const x = 16 * Math.pow(Math.sin(t), 3);
-    const y =
-      13 * Math.cos(t)
-      - 5 * Math.cos(2 * t)
-      - 2 * Math.cos(3 * t)
-      - Math.cos(4 * t);
-
-    const fill = Math.sqrt(Math.random());
-
-    heartPositions[i * 3] = x * 0.105 * fill;
-    heartPositions[i * 3 + 1] = y * 0.105 * fill + 0.12;
-    heartPositions[i * 3 + 2] = (Math.random() - 0.5) * 0.48;
-  }
-
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute(
-    "position",
-    new THREE.BufferAttribute(currentPositions, 3)
-  );
-  geometry.setAttribute(
-    "aRandom",
-    new THREE.BufferAttribute(randomSizes, 1)
-  );
-
-  const material = new THREE.PointsMaterial({
-    color: 0xe5f2ff,
-    size: isMobile ? 0.025 : 0.032,
-    transparent: true,
-    opacity: 0.9,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    sizeAttenuation: true
-  });
-
-  const particles = new THREE.Points(geometry, material);
-  const group = new THREE.Group();
-  group.add(particles);
-  scene.add(group);
-
-  // Fine silver spiral ribbon.
-  const spiralPoints = [];
-  const spiralCount = 1100;
-
-  for (let i = 0; i < spiralCount; i++) {
-    const t = i / (spiralCount - 1);
-    const angle = t * Math.PI * 2 * 7.5;
-    const radius = (1 - t) * 1.55;
-
-    spiralPoints.push(new THREE.Vector3(
-      Math.cos(angle) * radius,
-      t * 3.7 - 1.85,
-      Math.sin(angle) * radius * 0.48
-    ));
-  }
-
-  const spiralGeometry = new THREE.BufferGeometry()
-    .setFromPoints(spiralPoints);
-
-  const spiralMaterial = new THREE.LineBasicMaterial({
-    color: 0xdcecff,
-    transparent: true,
-    opacity: 0.17,
-    blending: THREE.AdditiveBlending
-  });
-
-  const spiral = new THREE.Line(spiralGeometry, spiralMaterial);
-  group.add(spiral);
-
-  // Star at the top.
-  const starGroup = new THREE.Group();
-  starGroup.position.set(0, 2.05, 0);
-  group.add(starGroup);
-
-  const starCore = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.095, 0),
-    new THREE.MeshBasicMaterial({
-      color: 0xffffff
-    })
-  );
-  starGroup.add(starCore);
-
-  const starLight = new THREE.PointLight(0xc9e5ff, 2.3, 5);
-  starGroup.add(starLight);
-
-  // Star rays.
-  const rays = new THREE.Group();
-  starGroup.add(rays);
-
-  for (let i = 0; i < 8; i++) {
-    const angle = i * Math.PI / 4;
-    const length = i % 2 === 0 ? 0.48 : 0.24;
-
-    const points = [
-      new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(
-        Math.cos(angle) * length,
-        Math.sin(angle) * length,
-        0
-      )
-    ];
-
-    const ray = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(points),
-      new THREE.LineBasicMaterial({
-        color: 0xffffff,
-        transparent: true,
-        opacity: 0.8
-      })
-    );
-
-    rays.add(ray);
-  }
-
-  // Background floating particles.
-  const ambientCount = isMobile ? 450 : 800;
-  const ambientGeometry = new THREE.BufferGeometry();
-  const ambientPositions = new Float32Array(ambientCount * 3);
-
-  for (let i = 0; i < ambientCount; i++) {
-    ambientPositions[i * 3] = (Math.random() - 0.5) * 9;
-    ambientPositions[i * 3 + 1] = (Math.random() - 0.5) * 7;
-    ambientPositions[i * 3 + 2] = (Math.random() - 0.5) * 4 - 1;
-  }
-
-  ambientGeometry.setAttribute(
-    "position",
-    new THREE.BufferAttribute(ambientPositions, 3)
-  );
-
-  const ambient = new THREE.Points(
-    ambientGeometry,
-    new THREE.PointsMaterial({
-      color: 0xcfe4ff,
-      size: 0.018,
-      transparent: true,
-      opacity: 0.45,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    })
-  );
-
-  scene.add(ambient);
-
-  let mode = "tree";
-  let transition = 1;
-  let heartBeat = 0;
-  let time = 0;
-
-  const clock = new THREE.Clock();
-
-  function setMode(next) {
-    if (mode === next) return;
-    mode = next;
-    transition = 0;
-  }
-
-  function animate() {
-    requestAnimationFrame(animate);
-
-    const delta = Math.min(clock.getDelta(), 0.035);
-    time += delta;
-
-    if (transition < 1) {
-      transition = Math.min(1, transition + delta * 0.8);
-    }
-
-    const ease = transition * transition * (3 - 2 * transition);
-
-    const target = mode === "heart"
-      ? heartPositions
-      : treePositions;
-
-    for (let i = 0; i < COUNT; i++) {
-      const j = i * 3;
-
-      let x = THREE.MathUtils.lerp(
-        treePositions[j],
-        target[j],
-        ease
-      );
-
-      let y = THREE.MathUtils.lerp(
-        treePositions[j + 1],
-        target[j + 1],
-        ease
-      );
-
-      let z = THREE.MathUtils.lerp(
-        treePositions[j + 2],
-        target[j + 2],
-        ease
-      );
-
-      if (mode === "heart") {
-        const beat = 1 + Math.sin(time * 2.6) * 0.035;
-        x *= beat;
-        y *= beat;
-      } else {
-        // A subtle upward flowing movement.
-        const flow = Math.sin(time * 1.3 + randomSizes[i] * 8) * 0.018;
-        y += flow;
-      }
-
-      currentPositions[j] = x;
-      currentPositions[j + 1] = y;
-      currentPositions[j + 2] = z;
-    }
-
-    geometry.attributes.position.needsUpdate = true;
-
-    group.rotation.y = Math.sin(time * 0.16) * 0.12;
-    group.rotation.x = Math.sin(time * 0.12) * 0.025;
-
-    spiralMaterial.opacity = 0.13 + Math.sin(time * 0.8) * 0.035;
-
-    const pulse = 1 + Math.sin(time * 2.4) * 0.12;
-    starGroup.scale.setScalar(pulse);
-    starGroup.rotation.z = time * 0.12;
-
-    if (mode === "heart") {
-      starGroup.visible = false;
-    } else {
-      starGroup.visible = true;
-    }
-
-    ambient.rotation.y = time * 0.012;
-
-    renderer.render(scene, camera);
-  }
-
-  animate();
-
-  // Responsive sizing.
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
-  });
-
-  // Intro and music.
+(function() {
+  const enter = document.getElementById("enter");
+  const intro = document.getElementById("intro");
   const music = document.getElementById("music");
 
-  document.getElementById("enter").addEventListener("click", async () => {
-    document.getElementById("intro").classList.add("hidden");
+  let entered = false;
+
+  enter.addEventListener("click", function() {
+    if (entered) return;
+    entered = true;
+
+    intro.classList.add("hidden");
     document.getElementById("top-label").classList.add("visible");
     document.getElementById("controls").classList.add("visible");
     document.getElementById("wish-title").classList.add("visible");
 
     music.volume = 0;
-    try {
-      await music.play();
-      let v = 0;
-      const fade = setInterval(() => {
-        v = Math.min(0.55, v + 0.015);
-        music.volume = v;
-        if (v >= 0.55) clearInterval(fade);
-      }, 100);
-    } catch (e) {
-      console.log("Audio playback unavailable:", e);
+    const playPromise = music.play();
+
+    if (playPromise && playPromise.then) {
+      playPromise.then(function() {
+        let volume = 0;
+        const fade = setInterval(function() {
+          volume = Math.min(.55, volume + .015);
+          music.volume = volume;
+          if (volume >= .55) clearInterval(fade);
+        }, 100);
+      }).catch(function(error) {
+        console.log("Music could not start:", error);
+      });
     }
   });
 
-  // Tree button.
-  document.getElementById("tree-btn").addEventListener("click", () => {
-    setMode("tree");
-    document.getElementById("wish-title").textContent =
-      "A LITTLE WISH, JUST FOR YOU";
-  });
-
-  // Star / heart transformation.
-  document.getElementById("wish-btn").addEventListener("click", () => {
-    if (mode === "tree") {
-      setMode("heart");
-      document.getElementById("wish-title").textContent =
-        "WITH LOVE, ALWAYS";
-    } else {
-      setMode("tree");
-      document.getElementById("wish-title").textContent =
-        "A LITTLE WISH, JUST FOR YOU";
-    }
-  });
-
-  // Letter.
-  function openLetter() {
+  document.getElementById("letter-btn").addEventListener("click", function() {
     document.getElementById("letter-screen").classList.add("open");
-
-    let v = music.volume;
-    const fade = setInterval(() => {
-      v = Math.max(0.25, v - 0.015);
-      music.volume = v;
-      if (v <= 0.25) clearInterval(fade);
-    }, 80);
-  }
-
-  function closeLetter() {
-    document.getElementById("letter-screen").classList.remove("open");
-
-    let v = music.volume;
-    const fade = setInterval(() => {
-      v = Math.min(0.55, v + 0.015);
-      music.volume = v;
-      if (v >= 0.55) clearInterval(fade);
-    }, 80);
-  }
-
-  document.getElementById("letter-btn")
-    .addEventListener("click", openLetter);
-
-  document.getElementById("close-letter")
-    .addEventListener("click", closeLetter);
-
-  // Click the tree to transform it.
-  renderer.domElement.addEventListener("click", (event) => {
-    if (document.getElementById("intro").classList.contains("hidden") &&
-        !document.getElementById("letter-screen").classList.contains("open")) {
-      const rect = renderer.domElement.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width;
-
-      if (x > 0.25 && x < 0.75) {
-        if (mode === "tree") {
-          setMode("heart");
-          document.getElementById("wish-title").textContent =
-            "WITH LOVE, ALWAYS";
-        } else {
-          openLetter();
-        }
-      }
-    }
+    music.volume = Math.min(music.volume, .25);
   });
 
-  // Snow.
-  const snowCanvas = document.getElementById("snow");
-  const ctx = snowCanvas.getContext("2d");
+  document.getElementById("close-letter").addEventListener("click", function() {
+    document.getElementById("letter-screen").classList.remove("open");
+    if (!music.paused) music.volume = .55;
+  });
+})();
+</script>
 
-  let flakes = [];
+<!-- Three.js 粒子引擎 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
 
-  function resizeSnow() {
-    snowCanvas.width = window.innerWidth * Math.min(devicePixelRatio, 2);
-    snowCanvas.height = window.innerHeight * Math.min(devicePixelRatio, 2);
-    snowCanvas.style.width = window.innerWidth + "px";
-    snowCanvas.style.height = window.innerHeight + "px";
-    ctx.setTransform(
-      Math.min(devicePixelRatio, 2), 0, 0,
-      Math.min(devicePixelRatio, 2), 0, 0
+<script>
+(function() {
+  const container = document.getElementById("scene");
+  const mobile = window.innerWidth < 700;
+
+  if (!window.THREE) {
+    console.error("Three.js failed to load.");
+    return;
+  }
+
+  try {
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      window.innerWidth / window.innerHeight,
+      .1,
+      100
     );
+    camera.position.set(0,0,8.5);
 
-    flakes = [];
-    const amount = Math.min(100, Math.floor(window.innerWidth / 5));
+    const renderer = new THREE.WebGLRenderer({
+      alpha:true,
+      antialias:!mobile,
+      powerPreference:"high-performance"
+    });
 
-    for (let i = 0; i < amount; i++) {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    renderer.setClearColor(0x000000,0);
+    container.appendChild(renderer.domElement);
+
+    const COUNT = mobile ? 5000 : 8500;
+
+    const tree = new Float32Array(COUNT*3);
+    const heart = new Float32Array(COUNT*3);
+    const current = new Float32Array(COUNT*3);
+    const random = new Float32Array(COUNT);
+
+    for(let i=0;i<COUNT;i++) {
+      const t = Math.random();
+      const angle = t*Math.PI*2*8 + Math.random()*.7;
+      const radius = (1-t)*1.48*(.25+Math.random()*.85);
+
+      tree[i*3] = Math.cos(angle)*radius;
+      tree[i*3+1] = t*3.65-1.82;
+      tree[i*3+2] = Math.sin(angle)*radius*.45;
+
+      current[i*3] = tree[i*3];
+      current[i*3+1] = tree[i*3+1];
+      current[i*3+2] = tree[i*3+2];
+
+      random[i] = Math.random();
+
+      const a = Math.random()*Math.PI*2;
+      const fill = Math.sqrt(Math.random());
+
+      const hx = 16*Math.pow(Math.sin(a),3);
+      const hy = 13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);
+
+      heart[i*3] = hx*.105*fill;
+      heart[i*3+1] = hy*.105*fill+.1;
+      heart[i*3+2] = (Math.random()-.5)*.4;
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position",new THREE.BufferAttribute(current,3));
+    geometry.setAttribute("aRandom",new THREE.BufferAttribute(random,1));
+
+    const material = new THREE.PointsMaterial({
+      color:0xe5f2ff,
+      size:mobile?.028:.034,
+      transparent:true,
+      opacity:.92,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending
+    });
+
+    const particles = new THREE.Points(geometry,material);
+    const group = new THREE.Group();
+    group.add(particles);
+    scene.add(group);
+
+    // 星尘螺旋轨迹
+    const linePoints = [];
+    for(let i=0;i<1000;i++) {
+      const t=i/999;
+      const a=t*Math.PI*2*8;
+      const r=(1-t)*1.48;
+      linePoints.push(new THREE.Vector3(
+        Math.cos(a)*r,
+        t*3.65-1.82,
+        Math.sin(a)*r*.45
+      ));
+    }
+
+    const spiralGeometry = new THREE.BufferGeometry().setFromPoints(linePoints);
+    const spiralMaterial = new THREE.LineBasicMaterial({
+      color:0xdcecff,
+      transparent:true,
+      opacity:.16,
+      blending:THREE.AdditiveBlending
+    });
+
+    group.add(new THREE.Line(spiralGeometry,spiralMaterial));
+
+    // 顶部星芒
+    const star = new THREE.Group();
+    star.position.y=2.05;
+    group.add(star);
+
+    const core = new THREE.Mesh(
+      new THREE.OctahedronGeometry(.095,0),
+      new THREE.MeshBasicMaterial({color:0xffffff})
+    );
+    star.add(core);
+
+    const starLight = new THREE.PointLight(0xc9e5ff,2.5,5);
+    star.add(starLight);
+
+    for(let i=0;i<8;i++) {
+      const a=i*Math.PI/4;
+      const length=i%2===0?.48:.24;
+
+      const ray = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(0,0,0),
+          new THREE.Vector3(Math.cos(a)*length,Math.sin(a)*length,0)
+        ]),
+        new THREE.LineBasicMaterial({
+          color:0xffffff,
+          transparent:true,
+          opacity:.8
+        })
+      );
+      star.add(ray);
+    }
+
+    let mode="tree";
+    let transition=1;
+    let time=0;
+    const clock=new THREE.Clock();
+
+    function setMode(next) {
+      if(mode===next)return;
+      mode=next;
+      transition=0;
+    }
+
+    document.getElementById("tree-btn").addEventListener("click",function() {
+      setMode("tree");
+      document.getElementById("wish-title").textContent="A LITTLE WISH, JUST FOR YOU";
+    });
+
+    document.getElementById("wish-btn").addEventListener("click",function() {
+      if(mode==="tree") {
+        setMode("heart");
+        document.getElementById("wish-title").textContent="WITH LOVE, ALWAYS";
+      } else {
+        setMode("tree");
+        document.getElementById("wish-title").textContent="A LITTLE WISH, JUST FOR YOU";
+      }
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta=Math.min(clock.getDelta(),.035);
+      time+=delta;
+      transition=Math.min(1,transition+delta*.65);
+
+      const ease=transition*transition*(3-2*transition);
+      const target=mode==="heart"?heart:tree;
+
+      for(let i=0;i<COUNT;i++) {
+        const j=i*3;
+
+        let x=THREE.MathUtils.lerp(tree[j],target[j],ease);
+        let y=THREE.MathUtils.lerp(tree[j+1],target[j+1],ease);
+        let z=THREE.MathUtils.lerp(tree[j+2],target[j+2],ease);
+
+        if(mode==="heart") {
+          const beat=1+Math.sin(time*2.5)*.035;
+          x*=beat;
+          y*=beat;
+        } else {
+          // 粒子沿螺旋路径产生向上的流动感
+          const flow=Math.sin(time*1.5+random[i]*9)*.022;
+          y+=flow;
+        }
+
+        current[j]=x;
+        current[j+1]=y;
+        current[j+2]=z;
+      }
+
+      geometry.attributes.position.needsUpdate=true;
+
+      group.rotation.y=Math.sin(time*.16)*.12;
+      group.rotation.x=Math.sin(time*.12)*.025;
+
+      spiralMaterial.opacity=.13+Math.sin(time*.8)*.035;
+
+      star.visible=mode==="tree";
+      star.scale.setScalar(1+Math.sin(time*2.4)*.12);
+      star.rotation.z=time*.12;
+
+      renderer.render(scene,camera);
+    }
+
+    animate();
+
+    window.addEventListener("resize",function() {
+      camera.aspect=window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth,window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));
+    });
+
+  } catch(error) {
+    console.error("Particle scene error:",error);
+  }
+})();
+</script>
+
+<!-- 飘雪 -->
+<script>
+(function() {
+  const canvas=document.getElementById("snow");
+  const ctx=canvas.getContext("2d");
+  let flakes=[];
+  let ratio=1;
+
+  function resize() {
+    ratio=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=window.innerWidth*ratio;
+    canvas.height=window.innerHeight*ratio;
+    canvas.style.width=window.innerWidth+"px";
+    canvas.style.height=window.innerHeight+"px";
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+
+    flakes=[];
+    const count=Math.min(90,Math.floor(window.innerWidth/5));
+
+    for(let i=0;i<count;i++) {
       flakes.push({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        r: Math.random() * 1.6 + 0.3,
-        speed: Math.random() * 0.55 + 0.2,
-        drift: Math.random() * 0.35 - 0.17,
-        opacity: Math.random() * 0.45 + 0.12
+        x:Math.random()*window.innerWidth,
+        y:Math.random()*window.innerHeight,
+        r:Math.random()*1.5+.3,
+        speed:Math.random()*.5+.2,
+        drift:Math.random()*.3-.15,
+        opacity:Math.random()*.4+.12
       });
     }
   }
 
-  function drawSnow() {
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  function draw() {
+    ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
 
-    for (const f of flakes) {
-      f.y += f.speed;
-      f.x += f.drift;
+    for(const f of flakes) {
+      f.y+=f.speed;
+      f.x+=f.drift;
 
-      if (f.y > window.innerHeight + 5) {
-        f.y = -5;
-        f.x = Math.random() * window.innerWidth;
+      if(f.y>window.innerHeight+5) {
+        f.y=-5;
+        f.x=Math.random()*window.innerWidth;
       }
 
-      if (f.x > window.innerWidth + 5) f.x = -5;
-      if (f.x < -5) f.x = window.innerWidth + 5;
+      if(f.x>window.innerWidth+5)f.x=-5;
+      if(f.x< -5)f.x=window.innerWidth+5;
 
       ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(230,242,255,${f.opacity})`;
+      ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+      ctx.fillStyle="rgba(230,242,255,"+f.opacity+")";
       ctx.fill();
     }
 
-    requestAnimationFrame(drawSnow);
+    requestAnimationFrame(draw);
   }
 
-  resizeSnow();
-  drawSnow();
-
-  window.addEventListener("resize", resizeSnow);
+  resize();
+  draw();
+  window.addEventListener("resize",resize);
 })();
 </script>
 
