@@ -77,6 +77,7 @@ html,body {
   position:fixed;
   inset:0;
   z-index:3;
+  pointer-events:none;
 }
 
 #scene canvas {
@@ -225,6 +226,12 @@ html,body {
   font-size:9px;
   letter-spacing:2px;
   cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.control:active {
+  background:rgba(220,240,255,.2);
+  transform:scale(.96);
 }
 
 #wish-title {
@@ -363,7 +370,10 @@ html,body {
 <div id="vignette"></div>
 <div class="aurora"></div>
 
-<div id="scene"></div>
+<div id="scene">
+  <canvas id="tree-canvas"></canvas>
+</div>
+
 <canvas id="snow"></canvas>
 
 <div id="intro">
@@ -384,9 +394,9 @@ html,body {
 <div id="wish-title">A LITTLE WISH, JUST FOR YOU</div>
 
 <div id="controls">
-  <button class="control" id="tree-btn">TREE</button>
-  <button class="control" id="wish-btn">MAKE A WISH</button>
-  <button class="control" id="letter-btn">LETTER</button>
+  <button class="control" id="tree-btn" type="button">TREE</button>
+  <button class="control" id="wish-btn" type="button">MAKE A WISH</button>
+  <button class="control" id="letter-btn" type="button">LETTER</button>
 </div>
 
 <div id="letter-screen">
@@ -408,299 +418,313 @@ html,body {
 
 <audio id="music" src="./music.m4a" loop preload="auto"></audio>
 
-<!-- ENTER 独立运行，不依赖 Three.js -->
 <script>
+/* 页面交互：不依赖任何外部库 */
 (function() {
-  const enter = document.getElementById("enter");
-  const intro = document.getElementById("intro");
-  const music = document.getElementById("music");
+  const $ = id => document.getElementById(id);
 
+  const intro = $("intro");
+  const music = $("music");
   let entered = false;
 
-  enter.addEventListener("click", function() {
-    if (entered) return;
+  $("enter").addEventListener("click",function() {
+    if(entered) return;
     entered = true;
 
     intro.classList.add("hidden");
-    document.getElementById("top-label").classList.add("visible");
-    document.getElementById("controls").classList.add("visible");
-    document.getElementById("wish-title").classList.add("visible");
+    $("top-label").classList.add("visible");
+    $("controls").classList.add("visible");
+    $("wish-title").classList.add("visible");
 
     music.volume = 0;
-    const playPromise = music.play();
+    const result = music.play();
 
-    if (playPromise && playPromise.then) {
-      playPromise.then(function() {
+    if(result && result.then) {
+      result.then(function() {
         let volume = 0;
         const fade = setInterval(function() {
-          volume = Math.min(.55, volume + .015);
+          volume = Math.min(.55,volume+.015);
           music.volume = volume;
-          if (volume >= .55) clearInterval(fade);
-        }, 100);
-      }).catch(function(error) {
-        console.log("Music could not start:", error);
-      });
+          if(volume >= .55) clearInterval(fade);
+        },100);
+      }).catch(function() {});
     }
   });
 
-  document.getElementById("letter-btn").addEventListener("click", function() {
-    document.getElementById("letter-screen").classList.add("open");
-    music.volume = Math.min(music.volume, .25);
+  $("letter-btn").addEventListener("click",function() {
+    $("letter-screen").classList.add("open");
+    music.volume = Math.min(music.volume,.25);
   });
 
-  document.getElementById("close-letter").addEventListener("click", function() {
-    document.getElementById("letter-screen").classList.remove("open");
-    if (!music.paused) music.volume = .55;
+  $("close-letter").addEventListener("click",function() {
+    $("letter-screen").classList.remove("open");
+    if(!music.paused) music.volume = .55;
   });
 })();
 </script>
 
-<!-- Three.js 粒子引擎 -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
-
 <script>
+/* 原生 Canvas 粒子树：不依赖 Three.js */
 (function() {
-  const container = document.getElementById("scene");
-  const mobile = window.innerWidth < 700;
+  const canvas = document.getElementById("tree-canvas");
+  const ctx = canvas.getContext("2d");
 
-  if (!window.THREE) {
-    console.error("Three.js failed to load.");
-    return;
+  const treeButton = document.getElementById("tree-btn");
+  const wishButton = document.getElementById("wish-btn");
+  const title = document.getElementById("wish-title");
+
+  let width = 0;
+  let height = 0;
+  let ratio = 1;
+  let time = 0;
+  let mode = "tree";
+  let transition = 1;
+
+  const COUNT = window.innerWidth < 700 ? 2600 : 4200;
+  const particles = [];
+
+  function random(min,max) {
+    return Math.random()*(max-min)+min;
   }
 
-  try {
-    const scene = new THREE.Scene();
+  function heartPoint() {
+    const a = Math.random()*Math.PI*2;
+    const fill = Math.sqrt(Math.random());
 
-    const camera = new THREE.PerspectiveCamera(
-      45,
-      window.innerWidth / window.innerHeight,
-      .1,
-      100
-    );
-    camera.position.set(0,0,8.5);
+    const x = 16*Math.pow(Math.sin(a),3);
+    const y = 13*Math.cos(a)-5*Math.cos(2*a)
+      -2*Math.cos(3*a)-Math.cos(4*a);
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha:true,
-      antialias:!mobile,
-      powerPreference:"high-performance"
-    });
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));
-    renderer.setSize(window.innerWidth,window.innerHeight);
-    renderer.setClearColor(0x000000,0);
-    container.appendChild(renderer.domElement);
-
-    const COUNT = mobile ? 5000 : 8500;
-
-    const tree = new Float32Array(COUNT*3);
-    const heart = new Float32Array(COUNT*3);
-    const current = new Float32Array(COUNT*3);
-    const random = new Float32Array(COUNT);
-
-    for(let i=0;i<COUNT;i++) {
-      const t = Math.random();
-      const angle = t*Math.PI*2*8 + Math.random()*.7;
-      const radius = (1-t)*1.48*(.25+Math.random()*.85);
-
-      tree[i*3] = Math.cos(angle)*radius;
-      tree[i*3+1] = t*3.65-1.82;
-      tree[i*3+2] = Math.sin(angle)*radius*.45;
-
-      current[i*3] = tree[i*3];
-      current[i*3+1] = tree[i*3+1];
-      current[i*3+2] = tree[i*3+2];
-
-      random[i] = Math.random();
-
-      const a = Math.random()*Math.PI*2;
-      const fill = Math.sqrt(Math.random());
-
-      const hx = 16*Math.pow(Math.sin(a),3);
-      const hy = 13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);
-
-      heart[i*3] = hx*.105*fill;
-      heart[i*3+1] = hy*.105*fill+.1;
-      heart[i*3+2] = (Math.random()-.5)*.4;
-    }
-
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position",new THREE.BufferAttribute(current,3));
-    geometry.setAttribute("aRandom",new THREE.BufferAttribute(random,1));
-
-    const material = new THREE.PointsMaterial({
-      color:0xe5f2ff,
-      size:mobile?.028:.034,
-      transparent:true,
-      opacity:.92,
-      depthWrite:false,
-      blending:THREE.AdditiveBlending
-    });
-
-    const particles = new THREE.Points(geometry,material);
-    const group = new THREE.Group();
-    group.add(particles);
-    scene.add(group);
-
-    // 星尘螺旋轨迹
-    const linePoints = [];
-    for(let i=0;i<1000;i++) {
-      const t=i/999;
-      const a=t*Math.PI*2*8;
-      const r=(1-t)*1.48;
-      linePoints.push(new THREE.Vector3(
-        Math.cos(a)*r,
-        t*3.65-1.82,
-        Math.sin(a)*r*.45
-      ));
-    }
-
-    const spiralGeometry = new THREE.BufferGeometry().setFromPoints(linePoints);
-    const spiralMaterial = new THREE.LineBasicMaterial({
-      color:0xdcecff,
-      transparent:true,
-      opacity:.16,
-      blending:THREE.AdditiveBlending
-    });
-
-    group.add(new THREE.Line(spiralGeometry,spiralMaterial));
-
-    // 顶部星芒
-    const star = new THREE.Group();
-    star.position.y=2.05;
-    group.add(star);
-
-    const core = new THREE.Mesh(
-      new THREE.OctahedronGeometry(.095,0),
-      new THREE.MeshBasicMaterial({color:0xffffff})
-    );
-    star.add(core);
-
-    const starLight = new THREE.PointLight(0xc9e5ff,2.5,5);
-    star.add(starLight);
-
-    for(let i=0;i<8;i++) {
-      const a=i*Math.PI/4;
-      const length=i%2===0?.48:.24;
-
-      const ray = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(0,0,0),
-          new THREE.Vector3(Math.cos(a)*length,Math.sin(a)*length,0)
-        ]),
-        new THREE.LineBasicMaterial({
-          color:0xffffff,
-          transparent:true,
-          opacity:.8
-        })
-      );
-      star.add(ray);
-    }
-
-    let mode="tree";
-    let transition=1;
-    let time=0;
-    const clock=new THREE.Clock();
-
-    function setMode(next) {
-      if(mode===next)return;
-      mode=next;
-      transition=0;
-    }
-
-    document.getElementById("tree-btn").addEventListener("click",function() {
-      setMode("tree");
-      document.getElementById("wish-title").textContent="A LITTLE WISH, JUST FOR YOU";
-    });
-
-    document.getElementById("wish-btn").addEventListener("click",function() {
-      if(mode==="tree") {
-        setMode("heart");
-        document.getElementById("wish-title").textContent="WITH LOVE, ALWAYS";
-      } else {
-        setMode("tree");
-        document.getElementById("wish-title").textContent="A LITTLE WISH, JUST FOR YOU";
-      }
-    });
-
-    function animate() {
-      requestAnimationFrame(animate);
-
-      const delta=Math.min(clock.getDelta(),.035);
-      time+=delta;
-      transition=Math.min(1,transition+delta*.65);
-
-      const ease=transition*transition*(3-2*transition);
-      const target=mode==="heart"?heart:tree;
-
-      for(let i=0;i<COUNT;i++) {
-        const j=i*3;
-
-        let x=THREE.MathUtils.lerp(tree[j],target[j],ease);
-        let y=THREE.MathUtils.lerp(tree[j+1],target[j+1],ease);
-        let z=THREE.MathUtils.lerp(tree[j+2],target[j+2],ease);
-
-        if(mode==="heart") {
-          const beat=1+Math.sin(time*2.5)*.035;
-          x*=beat;
-          y*=beat;
-        } else {
-          // 粒子沿螺旋路径产生向上的流动感
-          const flow=Math.sin(time*1.5+random[i]*9)*.022;
-          y+=flow;
-        }
-
-        current[j]=x;
-        current[j+1]=y;
-        current[j+2]=z;
-      }
-
-      geometry.attributes.position.needsUpdate=true;
-
-      group.rotation.y=Math.sin(time*.16)*.12;
-      group.rotation.x=Math.sin(time*.12)*.025;
-
-      spiralMaterial.opacity=.13+Math.sin(time*.8)*.035;
-
-      star.visible=mode==="tree";
-      star.scale.setScalar(1+Math.sin(time*2.4)*.12);
-      star.rotation.z=time*.12;
-
-      renderer.render(scene,camera);
-    }
-
-    animate();
-
-    window.addEventListener("resize",function() {
-      camera.aspect=window.innerWidth/window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth,window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));
-    });
-
-  } catch(error) {
-    console.error("Particle scene error:",error);
+    return {
+      x:x*.095*fill,
+      y:y*.095*fill+.08,
+      z:random(-.2,.2)
+    };
   }
-})();
-</script>
 
-<!-- 飘雪 -->
-<script>
-(function() {
-  const canvas=document.getElementById("snow");
-  const ctx=canvas.getContext("2d");
-  let flakes=[];
-  let ratio=1;
+  for(let i=0;i<COUNT;i++) {
+    const t = Math.random();
+    const angle = t*Math.PI*2*10+random(-.3,.3);
+    const radius = (1-t)*1.5*Math.sqrt(Math.random());
+
+    const tree = {
+      x:Math.cos(angle)*radius,
+      y:t*3.7-1.85,
+      z:Math.sin(angle)*radius*.42
+    };
+
+    const heart = heartPoint();
+
+    particles.push({
+      tree:tree,
+      heart:heart,
+      random:Math.random(),
+      size:random(.45,1.35),
+      phase:random(0,Math.PI*2)
+    });
+  }
 
   function resize() {
-    ratio=Math.min(window.devicePixelRatio||1,2);
-    canvas.width=window.innerWidth*ratio;
-    canvas.height=window.innerHeight*ratio;
-    canvas.style.width=window.innerWidth+"px";
-    canvas.style.height=window.innerHeight+"px";
+    ratio = Math.min(window.devicePixelRatio||1,2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = Math.floor(width*ratio);
+    canvas.height = Math.floor(height*ratio);
+    canvas.style.width = width+"px";
+    canvas.style.height = height+"px";
+
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+  }
+
+  function setMode(next) {
+    if(mode === next) return;
+    mode = next;
+    transition = 0;
+  }
+
+  treeButton.addEventListener("click",function() {
+    setMode("tree");
+    title.textContent = "A LITTLE WISH, JUST FOR YOU";
+  });
+
+  wishButton.addEventListener("click",function() {
+    if(mode === "tree") {
+      setMode("heart");
+      title.textContent = "WITH LOVE, ALWAYS";
+    } else {
+      setMode("tree");
+      title.textContent = "A LITTLE WISH, JUST FOR YOU";
+    }
+  });
+
+  function drawStar(cx,cy,scale) {
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.scale(scale,scale);
+
+    ctx.shadowColor = "rgba(220,240,255,.95)";
+    ctx.shadowBlur = 22;
+
+    const pulse = 1+Math.sin(time*2.2)*.09;
+
+    ctx.fillStyle = "rgba(255,255,255,.95)";
+    ctx.beginPath();
+    ctx.arc(0,0,3.5*pulse,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(235,247,255,.9)";
+    ctx.lineWidth = 1.1;
+
+    for(let i=0;i<8;i++) {
+      const a = i*Math.PI/4;
+      const length = i%2===0?25:13;
+
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.lineTo(Math.cos(a)*length*pulse,Math.sin(a)*length*pulse);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function render() {
+    requestAnimationFrame(render);
+
+    time += .016;
+    transition = Math.min(1,transition+.018);
+
+    const ease = transition*transition*(3-2*transition);
+
+    ctx.clearRect(0,0,width,height);
+
+    const scale = Math.min(width*.43,height*.34);
+    const centerX = width/2;
+    const centerY = height*.51;
+
+    const targetMode = mode === "heart" ? "heart" : "tree";
+
+    const beat = mode === "heart"
+      ? 1+Math.sin(time*2.5)*.035
+      : 1;
+
+    /* 细微的银色星尘光晕 */
+    const glow = ctx.createRadialGradient(
+      centerX,centerY,5,centerX,centerY,scale*1.8
+    );
+    glow.addColorStop(0,"rgba(184,220,255,.075)");
+    glow.addColorStop(1,"rgba(184,220,255,0)");
+
+    ctx.fillStyle = glow;
+    ctx.fillRect(0,0,width,height);
+
+    /* 粒子主体 */
+    for(let i=0;i<particles.length;i++) {
+      const p = particles[i];
+
+      const from = p.tree;
+      const to = p.heart;
+
+      let x = from.x+(to.x-from.x)*ease;
+      let y = from.y+(to.y-from.y)*ease;
+      let z = from.z+(to.z-from.z)*ease;
+
+      if(targetMode === "tree") {
+        const flow = time*.24+p.random*Math.PI*2;
+        const swirl = Math.sin(flow)*.018;
+
+        x += Math.cos(flow)*swirl;
+        y += Math.sin(time*1.5+p.random*8)*.018;
+      } else {
+        x *= beat;
+        y *= beat;
+      }
+
+      const perspective = 1+z*.1;
+      const screenX = centerX+x*scale*perspective;
+      const screenY = centerY-y*scale*perspective;
+
+      const shimmer = .55+.45*Math.sin(time*2+p.phase);
+      const alpha = Math.max(.12,shimmer*.86);
+
+      const radius = p.size*(1+shimmer*.25);
+
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(226,241,255,"+alpha+")";
+      ctx.shadowColor = "rgba(194,226,255,.9)";
+      ctx.shadowBlur = 4+shimmer*5;
+      ctx.arc(screenX,screenY,radius,0,Math.PI*2);
+      ctx.fill();
+    }
+
+    ctx.shadowBlur = 0;
+
+    /* 树形螺旋光线 */
+    if(mode === "tree") {
+      ctx.save();
+      ctx.translate(centerX,centerY);
+      ctx.strokeStyle = "rgba(210,232,255,.17)";
+      ctx.lineWidth = .7;
+      ctx.beginPath();
+
+      for(let i=0;i<=500;i++) {
+        const t = i/500;
+        const angle = t*Math.PI*2*10+time*.12;
+        const radius = (1-t)*1.5;
+        const x = Math.cos(angle)*radius*scale;
+        const y = -(t*3.7-1.85)*scale;
+
+        if(i===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      }
+
+      ctx.stroke();
+      ctx.restore();
+
+      drawStar(centerX,centerY-1.85*scale-15,1);
+    }
+
+    /* 心形状态的柔和外发光 */
+    if(mode === "heart") {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = "rgba(205,232,255,.08)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(centerX,centerY,scale*.9*beat,scale*.82*beat,0,0,Math.PI*2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  resize();
+  render();
+
+  window.addEventListener("resize",resize);
+})();
+</script>
+
+<script>
+/* 独立飘雪 */
+(function() {
+  const canvas = document.getElementById("snow");
+  const ctx = canvas.getContext("2d");
+
+  let flakes = [];
+  let ratio = 1;
+
+  function resize() {
+    ratio = Math.min(window.devicePixelRatio||1,2);
+    canvas.width = window.innerWidth*ratio;
+    canvas.height = window.innerHeight*ratio;
+    canvas.style.width = window.innerWidth+"px";
+    canvas.style.height = window.innerHeight+"px";
+
     ctx.setTransform(ratio,0,0,ratio,0,0);
 
-    flakes=[];
-    const count=Math.min(90,Math.floor(window.innerWidth/5));
+    flakes = [];
+    const count = Math.min(90,Math.floor(window.innerWidth/5));
 
     for(let i=0;i<count;i++) {
       flakes.push({
@@ -718,16 +742,16 @@ html,body {
     ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
 
     for(const f of flakes) {
-      f.y+=f.speed;
-      f.x+=f.drift;
+      f.y += f.speed;
+      f.x += f.drift;
 
       if(f.y>window.innerHeight+5) {
         f.y=-5;
         f.x=Math.random()*window.innerWidth;
       }
 
-      if(f.x>window.innerWidth+5)f.x=-5;
-      if(f.x< -5)f.x=window.innerWidth+5;
+      if(f.x>window.innerWidth+5) f.x=-5;
+      if(f.x< -5) f.x=window.innerWidth+5;
 
       ctx.beginPath();
       ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
