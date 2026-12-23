@@ -411,7 +411,7 @@ h1{
 @keyframes spark7{0%{opacity:0;transform:translate(0,0) scale(.4)}18%{opacity:1}100%{opacity:0;transform:translate(-132px,-42px) scale(.25)}}
 @keyframes spark8{0%{opacity:0;transform:translate(0,0) scale(.4)}18%{opacity:1}100%{opacity:0;transform:translate(130px,-48px) scale(.25)}}
 
-/* 围巾揭晓 */
+/* 围巾揭晓：按实物调整为银灰色折叠围巾，保留原有升起动画 */
 .scarf{
   position:absolute;width:205px;height:158px;top:38px;z-index:5;
   opacity:0;transform:translateY(48px) scale(.68) rotate(-5deg);
@@ -427,32 +427,13 @@ h1{
   72%{opacity:1;transform:translateY(-3px) scale(.98) rotate(-1deg)}
   100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
 }
-.scarf-loop{
-  position:absolute;left:46px;top:5px;width:112px;height:82px;
-  border:20px solid #34383c;border-bottom-color:#292d30;
-  border-radius:48% 48% 42% 42%;transform:rotate(-7deg);
-  box-shadow:inset 2px 2px 7px rgba(255,255,255,.12),0 0 0 1px rgba(255,255,255,.035)
+/* 围巾本体由 SVG 绘制：细腻羊毛纹理、自然折叠与流苏 */
+.scarf-art{
+  position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+  filter:drop-shadow(0 8px 9px rgba(0,0,0,.18));
 }
-.scarf-tail{
-  position:absolute;left:58px;top:63px;width:45px;height:89px;
-  border-radius:3px 3px 5px 5px;
-  background:linear-gradient(90deg,#24282b,#4b4f52 42%,#303438);
-  transform:rotate(8deg);
-  box-shadow:inset 4px 0 7px rgba(255,255,255,.09),inset -4px 0 8px rgba(0,0,0,.3)
-}
-.scarf-tail.second{
-  left:112px;top:57px;height:96px;width:41px;
-  transform:rotate(-13deg);
-  background:linear-gradient(90deg,#292d30,#505458 48%,#303438)
-}
-.scarf-fringe{
-  position:absolute;left:54px;top:148px;width:53px;height:12px;
-  background:repeating-linear-gradient(90deg,#33373a 0 2px,transparent 2px 5px);
-  transform:rotate(8deg)
-}
-.scarf-fringe.second{
-  left:108px;top:148px;width:49px;transform:rotate(-13deg)
-}
+.scarf-art .wool-highlight{mix-blend-mode:screen;opacity:.34}
+.scarf-art .orb-mark{opacity:.78}
 .gift-name{
   font-size:17px;font-weight:400;letter-spacing:.22em;
   color:rgba(237,241,245,.78);margin-top:0;
@@ -626,12 +607,79 @@ h1{
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
       </div>
 
-      <div class="scarf">
-        <div class="scarf-loop"></div>
-        <div class="scarf-tail"></div>
-        <div class="scarf-tail second"></div>
-        <div class="scarf-fringe"></div>
-        <div class="scarf-fringe second"></div>
+      <div class="scarf" aria-label="银灰色羊毛围巾">
+        <svg class="scarf-art" viewBox="0 0 240 180" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="woolMain" x1="0" y1="0" x2="1" y2=".25">
+              <stop offset="0" stop-color="#858b91"/>
+              <stop offset=".18" stop-color="#c4c8cb"/>
+              <stop offset=".43" stop-color="#e0e2e3"/>
+              <stop offset=".68" stop-color="#b9bdc1"/>
+              <stop offset="1" stop-color="#858b91"/>
+            </linearGradient>
+            <linearGradient id="woolBack" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#d1d4d6"/>
+              <stop offset=".48" stop-color="#aeb3b7"/>
+              <stop offset="1" stop-color="#777e84"/>
+            </linearGradient>
+            <linearGradient id="foldShade" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#626a71" stop-opacity=".48"/>
+              <stop offset=".22" stop-color="#fff" stop-opacity=".18"/>
+              <stop offset=".7" stop-color="#fff" stop-opacity=".04"/>
+              <stop offset="1" stop-color="#596168" stop-opacity=".36"/>
+            </linearGradient>
+            <linearGradient id="fringeTone" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#747b81"/><stop offset=".5" stop-color="#c3c7ca"/><stop offset="1" stop-color="#777e84"/>
+            </linearGradient>
+            <pattern id="woolWeave" width="5" height="5" patternUnits="userSpaceOnUse">
+              <path d="M0 1.1H5 M0 3.6H5" stroke="#fff" stroke-opacity=".12" stroke-width=".55"/>
+              <path d="M1 0V5 M3.5 0V5" stroke="#596168" stroke-opacity=".075" stroke-width=".45"/>
+            </pattern>
+            <filter id="softWool" x="-20%" y="-20%" width="140%" height="150%">
+              <feGaussianBlur stdDeviation="1.15"/>
+            </filter>
+          </defs>
+
+          <!-- 后侧折叠的围巾尾端 -->
+          <path d="M119 19 Q124 12 136 15 L202 30 Q211 33 209 44 L190 145 Q188 153 178 151 L116 137 Q107 134 110 124Z"
+                fill="url(#woolBack)" stroke="#737b82" stroke-opacity=".45" stroke-width="1"/>
+          <path d="M127 25 Q163 31 199 41 L183 139 Q153 135 119 126Z" fill="url(#woolWeave)" opacity=".8"/>
+          <path d="M137 24 Q163 35 197 39" fill="none" stroke="#f4f5f5" stroke-opacity=".5" stroke-width="2"/>
+          <path d="M116 124 Q148 139 188 143" fill="none" stroke="#626a71" stroke-opacity=".35" stroke-width="2"/>
+
+          <!-- 前侧主幅，边缘略有自然弧度而非硬直矩形 -->
+          <path d="M42 19 Q46 12 57 15 L143 31 Q152 33 150 44 L130 151 Q128 160 118 157 L31 139 Q22 137 25 127Z"
+                fill="url(#woolMain)" stroke="#7d858b" stroke-opacity=".58" stroke-width="1.1"/>
+          <path d="M42 19 Q46 12 57 15 L143 31 Q152 33 150 44 L130 151 Q128 160 118 157 L31 139 Q22 137 25 127Z"
+                fill="url(#woolWeave)" opacity=".9"/>
+          <path d="M47 23 Q92 31 142 42 L122 149 Q79 141 30 130" fill="none" stroke="url(#foldShade)" stroke-width="8" opacity=".58"/>
+          <path d="M53 19 Q96 28 139 37" fill="none" stroke="#f8f8f7" stroke-opacity=".48" stroke-width="2.2"/>
+          <path d="M31 132 Q75 144 121 153" fill="none" stroke="#626a70" stroke-opacity=".32" stroke-width="1.5"/>
+          <path d="M144 43 Q139 83 126 145" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2.5"/>
+
+          <!-- 柔和的羊毛纤维高光 -->
+          <path class="wool-highlight" d="M37 48 Q81 59 137 68 M34 57 Q77 69 134 78 M31 108 Q72 120 128 130" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="1 3"/>
+
+          <!-- 土星 Orb：深灰色织纹标志，置于主幅中央偏上 -->
+          <g class="orb-mark" transform="translate(87 82) rotate(-10)">
+            <ellipse cx="0" cy="4" rx="25" ry="7.2" fill="none" stroke="#555d64" stroke-width="2.8"/>
+            <ellipse cx="0" cy="4" rx="25" ry="7.2" fill="none" stroke="#e0e2e3" stroke-opacity=".28" stroke-width=".8" transform="translate(0 -1)"/>
+            <path d="M-8 -4 L-3 -10 L4 -10 L9 -4 L9 10 L4 10 L4 -1 L-3 -1 L-3 10 L-8 10Z" fill="#555d64"/>
+            <path d="M-11 -10 H12" stroke="#555d64" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M-1 -13 L4 -13" stroke="#555d64" stroke-width="2" stroke-linecap="round"/>
+          </g>
+
+          <!-- 主幅底端流苏：长度略有变化，带有柔软垂坠感 -->
+          <g stroke="url(#fringeTone)" stroke-width="1.55" stroke-linecap="round" fill="none">
+            <path d="M31 138 l-3 16 M37 140 l-1 17 M43 141 l-4 16 M49 143 l0 17 M55 144 l-2 16 M61 145 l1 17 M67 146 l-3 16 M73 147 l0 17 M79 148 l-2 16 M85 149 l1 17 M91 150 l-2 16 M97 151 l1 17 M103 152 l-2 16 M109 153 l1 16 M115 154 l-2 15 M121 155 l1 14"/>
+          </g>
+          <path d="M29 138 Q74 150 123 156" fill="none" stroke="#e1e3e4" stroke-opacity=".45" stroke-width="1.2"/>
+
+          <!-- 后侧尾端少量露出的流苏 -->
+          <g stroke="#858c92" stroke-width="1.35" stroke-linecap="round" fill="none" opacity=".9">
+            <path d="M179 151 l-2 13 M185 150 l1 13 M191 148 l-1 13 M197 146 l2 12"/>
+          </g>
+        </svg>
       </div>
 
     </div>
