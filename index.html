@@ -1480,6 +1480,7 @@ if(TRACKING_URL.trim()){
 
 /* 打开礼物：完整拆带、开盒，再揭晓围巾 */
 function openGift(){
+  // 只有圣诞树完成初始生成、礼盒热区激活后，用户点击才能打开礼物。
   if(!giftAvailable||wishMode)return;
   clearTimeout(giftAnimationTimer);
   giftModal.classList.remove("opening","revealed");
@@ -1760,18 +1761,13 @@ enterBtn.addEventListener("click",async()=>{
   showTree();
 });
 
-/* 首屏直达礼物：跳过 ENTER 和圣诞树等待，自动播放开盒揭晓 */
+/* 正式网页首屏：直接呈现圣诞树；树生成后礼盒热区才可点击 */
 enterScreen.classList.add("hide");
-giftModal.classList.remove("opening","revealed");
-requestAnimationFrame(()=>{
-  giftModal.classList.add("open");
-  requestAnimationFrame(()=>{
-    giftModal.classList.add("opening");
-    giftAnimationTimer=setTimeout(()=>{
-      giftModal.classList.add("revealed");
-    },2850);
-  });
-});
+giftModal.classList.remove("open","opening","revealed");
+topPanel.classList.add("visible");
+controls.classList.add("visible");
+footer.classList.add("visible");
+showTree();
 treeBtn.addEventListener("click",showTree);
 wishBtn.addEventListener("click",makeWish);
 document.getElementById("letterBtn").addEventListener("click",()=>{
