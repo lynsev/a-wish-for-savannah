@@ -465,19 +465,36 @@ h1{
 .gift-modal.revealed .tracking-title{opacity:1}
 .tracking-link{
   display:inline-block;margin-top:15px;padding:8px 5px;
-  border:0;background:transparent;color:rgba(225,232,240,.66);
+  border:0;background:transparent;color:rgba(225,232,240,.72);
   font-family:Arial,sans-serif;font-size:10px;letter-spacing:.16em;
   text-decoration:none;cursor:pointer;
   opacity:0;transform:translateY(6px);
   transition:opacity .8s ease 1.8s,transform .8s ease 1.8s,color .3s
 }
 .gift-modal.revealed .tracking-link{opacity:1;transform:translateY(0)}
-.tracking-link:not(:disabled):hover{color:#fff}
-.tracking-link:disabled{
-  cursor:default;color:rgba(225,232,240,.48)
-}
+.tracking-link:hover{color:#fff}
 .tracking-link span{display:inline-block;margin-left:5px;transition:transform .3s}
-.tracking-link:not(:disabled):hover span{transform:translate(3px,-2px)}
+.tracking-link[aria-expanded="true"] span{transform:rotate(45deg)}
+.tracking-panel{
+  display:none;width:min(340px,100%);margin:12px auto 0;padding:17px 16px 15px;
+  border:1px solid rgba(220,205,174,.2);border-radius:10px;
+  background:rgba(7,15,26,.58);text-align:left;
+}
+.tracking-panel.open{display:block;animation:trackingFade .45s ease both}
+.tracking-panel .hidden{display:none!important}
+@keyframes trackingFade{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.tracking-prompt{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.08em;color:rgba(239,231,213,.88);text-align:center;margin:0 0 12px}
+.tracking-code-input{display:block;width:100%;height:43px;padding:0 12px;border-radius:6px;border:1px solid rgba(220,205,174,.28);outline:none;background:rgba(2,8,15,.72);color:#f2ead9;text-align:center;font:15px Arial,sans-serif;letter-spacing:.32em}
+.tracking-code-input:focus{border-color:rgba(229,207,164,.72)}
+.tracking-submit{display:block;width:100%;margin-top:10px;padding:12px 10px;border-radius:6px;border:1px solid rgba(220,205,174,.38);background:rgba(220,205,174,.09);color:rgba(245,237,221,.9);font:10px Arial,sans-serif;letter-spacing:.22em;cursor:pointer}
+.tracking-submit:disabled{opacity:.45;cursor:wait}
+.tracking-message{min-height:18px;margin:10px 0 0;text-align:center;color:rgba(225,232,240,.58);font:11px/1.7 Arial,sans-serif;white-space:pre-wrap}
+.tracking-message.error{color:#e6a9a0}.tracking-message.success{color:#c5d9c7}
+.delivery-result{display:none;margin-top:13px;padding-top:13px;border-top:1px solid rgba(220,205,174,.18);color:rgba(238,239,237,.82);font:12px/1.85 Arial,sans-serif;overflow-wrap:anywhere}
+.delivery-result.visible{display:block}
+.delivery-row{margin:0 0 8px}.delivery-label{display:block;color:rgba(220,205,174,.58);font-size:9px;letter-spacing:.14em;margin-bottom:2px}
+.pickup-code-value{display:inline-block;margin-top:4px;padding:5px 10px;border:1px solid rgba(220,205,174,.35);border-radius:5px;color:#f1dfba;font:600 17px ui-monospace,monospace;letter-spacing:.12em}
+.tracking-privacy{margin:12px 0 0;text-align:center;color:rgba(225,232,240,.35);font:9px/1.6 Arial,sans-serif}
 .gift-close{
   margin-top:23px;padding:12px 25px;border:1px solid rgba(220,230,240,.23);
   background:transparent;color:rgba(232,239,246,.72);
@@ -617,9 +634,20 @@ h1{
     <div class="gift-divider"></div>
 
     <div class="tracking-title">它正在路上。</div>
-    <button class="tracking-link" id="trackingLink" type="button" disabled aria-disabled="true">
+    <button class="tracking-link" id="trackingLink" type="button" aria-expanded="false" aria-controls="trackingPanel">
       去看看它现在到哪儿了 <span>↗</span>
     </button>
+
+    <section class="tracking-panel" id="trackingPanel" aria-label="物流查询">
+      <p class="tracking-prompt">来问问我，验证码是多少吧。</p>
+      <form id="trackingForm" autocomplete="off">
+        <input class="tracking-code-input" id="trackingCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="输入六位验证码" aria-label="六位验证码" required>
+        <button class="tracking-submit" id="trackingSubmit" type="submit">验证并查看物流</button>
+      </form>
+      <p class="tracking-message" id="trackingMessage" aria-live="polite"></p>
+      <div class="delivery-result" id="deliveryResult" aria-live="polite"></div>
+      <p class="tracking-privacy">验证成功后，此设备可在授权有效期内再次查看。</p>
+    </section>
 
     <button class="gift-close" id="closeGift">BACK TO THE TREE</button>
 
@@ -1451,17 +1479,111 @@ function updateGiftHotspot(g,elapsed){
   giftHotspot.classList.add("active");
 }
 
-/* 礼物查询链接：拿到真实物流链接后填入这里 */
-const TRACKING_URL="";
+/* 私密物流查询：验证码通过后才读取物流详情 */
+const TRACKING_API="https://christmas-gift-guard.1647209198.workers.dev";
 const trackingLink=document.getElementById("trackingLink");
+const trackingPanel=document.getElementById("trackingPanel");
+const trackingForm=document.getElementById("trackingForm");
+const trackingCode=document.getElementById("trackingCode");
+const trackingSubmit=document.getElementById("trackingSubmit");
+const trackingMessage=document.getElementById("trackingMessage");
+const deliveryResult=document.getElementById("deliveryResult");
+const GUEST_SESSION_KEY="savannah_gift_guest_session_v1";
+let guestRequestBusy=false;
 
-if(TRACKING_URL.trim()){
-  trackingLink.disabled=false;
-  trackingLink.removeAttribute("aria-disabled");
-  trackingLink.addEventListener("click",()=>{
-    window.open(TRACKING_URL,"_blank","noopener,noreferrer");
-  });
+function trackingMessageSet(message,type=""){
+  trackingMessage.textContent=message;
+  trackingMessage.className="tracking-message"+(type?" "+type:"");
 }
+function clearGuestSession(){try{localStorage.removeItem(GUEST_SESSION_KEY)}catch(_){ }}
+function readGuestSession(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(GUEST_SESSION_KEY)||"null");
+    if(saved&&saved.token&&saved.expiresAt>Date.now())return saved;
+  }catch(_){ }
+  clearGuestSession();return null;
+}
+async function trackingRequest(path,options={}){
+  const response=await fetch(TRACKING_API+path,{
+    ...options,headers:{"Content-Type":"application/json",...(options.headers||{})}
+  });
+  let data={};try{data=await response.json()}catch(_){ }
+  if(!response.ok){
+    const error=new Error(data.error||data.message||`请求失败（${response.status}）`);
+    error.status=response.status;throw error;
+  }
+  return data;
+}
+function renderDelivery(payload){
+  const data=payload.delivery||payload.data||payload;
+  deliveryResult.replaceChildren();
+  const addRow=(label,value)=>{
+    if(value===undefined||value===null||String(value).trim()==="")return;
+    const row=document.createElement("div");row.className="delivery-row";
+    const title=document.createElement("span");title.className="delivery-label";title.textContent=label;
+    const content=document.createElement("span");content.textContent=String(value);
+    row.append(title,content);deliveryResult.appendChild(row);
+  };
+  addRow("PACKAGE STATUS",data.status==="arrived"?"已到站":"运输中");
+  addRow("PICK-UP STATION",data.station_name);
+  addRow("STATION ADDRESS",data.station_address);
+  addRow("ARRIVAL DATE",data.estimated_arrival);
+  if(data.status==="arrived"&&data.pickup_code){
+    const row=document.createElement("div");row.className="delivery-row";
+    const title=document.createElement("span");title.className="delivery-label";title.textContent="PICK-UP CODE";
+    const code=document.createElement("div");code.className="pickup-code-value";code.textContent=String(data.pickup_code);
+    row.append(title,code);deliveryResult.appendChild(row);
+  }
+  if(!deliveryResult.childNodes.length){
+    const empty=document.createElement("div");empty.textContent="暂时没有可显示的物流信息，请稍后再试。";deliveryResult.appendChild(empty);
+  }
+  deliveryResult.classList.add("visible");trackingForm.classList.add("hidden");
+  trackingMessageSet("验证成功。物流信息已为你打开。","success");
+}
+async function loadDelivery(token){
+  try{
+    const data=await trackingRequest("/delivery",{method:"GET",headers:{Authorization:"Bearer "+token}});
+    renderDelivery(data);
+  }catch(error){
+    if(error.status===401||error.status===403){
+      clearGuestSession();deliveryResult.classList.remove("visible");trackingForm.classList.remove("hidden");
+      trackingMessageSet("这次访问授权已失效，请重新输入验证码。","error");
+    }else{trackingMessageSet("暂时无法读取物流信息，请检查网络后重试。","error");}
+  }
+}
+trackingLink.addEventListener("click",async()=>{
+  const opening=!trackingPanel.classList.contains("open");
+  trackingPanel.classList.toggle("open",opening);trackingLink.setAttribute("aria-expanded",String(opening));
+  if(!opening)return;
+  const saved=readGuestSession();
+  if(saved){
+    trackingForm.classList.add("hidden");trackingMessageSet("正在读取已授权的物流信息…");
+    await loadDelivery(saved.token);
+  }else{
+    trackingForm.classList.remove("hidden");deliveryResult.classList.remove("visible");
+    trackingMessageSet("");setTimeout(()=>trackingCode.focus(),180);
+  }
+});
+trackingCode.addEventListener("input",()=>{trackingCode.value=trackingCode.value.replace(/\D/g,"").slice(0,6)});
+trackingForm.addEventListener("submit",async event=>{
+  event.preventDefault();if(guestRequestBusy)return;
+  const code=trackingCode.value.trim();
+  if(!/^\d{6}$/.test(code)){trackingMessageSet("请输入完整的六位数字验证码。","error");return;}
+  guestRequestBusy=true;trackingSubmit.disabled=true;trackingSubmit.textContent="正在验证…";
+  trackingMessageSet("正在核对验证码…");deliveryResult.classList.remove("visible");
+  try{
+    const verified=await trackingRequest("/verify",{method:"POST",body:JSON.stringify({code})});
+    if(!verified.token)throw new Error("验证服务暂时无法建立访问授权，请稍后重试。");
+    const expiresIn=Number(verified.expires_in)||2592000;
+    const session={token:verified.token,expiresAt:Date.now()+expiresIn*1000};
+    try{localStorage.setItem(GUEST_SESSION_KEY,JSON.stringify(session));}
+    catch(_){throw new Error("当前浏览器无法保存授权会话，请检查浏览器存储设置。");}
+    trackingCode.value="";trackingForm.classList.add("hidden");
+    trackingMessageSet("验证码正确，正在读取物流信息…","success");
+    await loadDelivery(session.token);
+  }catch(error){trackingMessageSet(error.message||"验证失败，请检查验证码后重试。","error");}
+  finally{guestRequestBusy=false;trackingSubmit.disabled=false;trackingSubmit.textContent="验证并查看物流";}
+});
 
 /* 打开礼物：完整拆带、开盒，再揭晓围巾 */
 function openGift(){
