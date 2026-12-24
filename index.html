@@ -476,11 +476,17 @@ h1{
 .tracking-link span{display:inline-block;margin-left:5px;transition:transform .3s}
 .tracking-link[aria-expanded="true"] span{transform:rotate(45deg)}
 .tracking-panel{
-  display:none;width:min(340px,100%);margin:12px auto 0;padding:17px 16px 15px;
+  display:none;
+  width:min(340px,100%);
+  margin:12px auto 0;
+  padding:17px 16px 15px;
   border:1px solid rgba(220,205,174,.2);border-radius:10px;
   background:rgba(7,15,26,.58);text-align:left;
 }
 .tracking-panel.open{display:block;animation:trackingFade .45s ease both}
+.tracking-panel[hidden] {
+  display: none !important;
+}
 .tracking-panel .hidden{display:none!important}
 @keyframes trackingFade{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 .tracking-prompt{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.08em;color:rgba(239,231,213,.88);text-align:center;margin:0 0 12px}
@@ -541,6 +547,25 @@ h1{
   .gift-modal.opening .gift-sparkles i,
   .gift-modal.revealed .scarf{animation:none}
   .gift-modal.revealed .scarf{opacity:1;transform:none}
+}
+  /* Tracking panel: hidden until the arrow is clicked */
+#trackingPanel[hidden] {
+  display: none !important;
+}
+
+#trackingPanel {
+  animation: trackingReveal .45s ease both;
+}
+
+@keyframes trackingReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 </style>
 </head>
@@ -638,7 +663,7 @@ h1{
       去看看它现在到哪儿了 <span>↗</span>
     </button>
 
-    <section class="tracking-panel" id="trackingPanel" aria-label="物流查询">
+    <section class="tracking-panel" id="trackingPanel" aria-label="物流查询" hidden>
       <p class="tracking-prompt">来问问我，验证码是多少吧。</p>
       <form id="trackingForm" autocomplete="off">
         <input class="tracking-code-input" id="trackingCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="输入六位验证码" aria-label="六位验证码" required>
@@ -1551,19 +1576,31 @@ async function loadDelivery(token){
     }else{trackingMessageSet("暂时无法读取物流信息，请检查网络后重试。","error");}
   }
 }
-trackingLink.addEventListener("click",async()=>{
-  const opening=!trackingPanel.classList.contains("open");
-  trackingPanel.classList.toggle("open",opening);trackingLink.setAttribute("aria-expanded",String(opening));
-  if(!opening)return;
-  const saved=readGuestSession();
-  if(saved){
-    trackingForm.classList.add("hidden");trackingMessageSet("正在读取已授权的物流信息…");
+
+trackingLink.addEventListener("click", async () => {
+  const opening = trackingPanel.hidden;
+
+  trackingPanel.hidden = !opening;
+  trackingPanel.classList.toggle("open", opening);
+
+  trackingLink.setAttribute("aria-expanded", String(opening));
+
+  if (!opening) return;
+
+  const saved = readGuestSession();
+
+  if (saved) {
+    trackingForm.classList.add("hidden");
+    trackingMessageSet("正在读取已授权的物流信息…");
     await loadDelivery(saved.token);
-  }else{
-    trackingForm.classList.remove("hidden");deliveryResult.classList.remove("visible");
-    trackingMessageSet("");setTimeout(()=>trackingCode.focus(),180);
+  } else {
+    trackingForm.classList.remove("hidden");
+    deliveryResult.classList.remove("visible");
+    trackingMessageSet("");
+    setTimeout(() => trackingCode.focus(), 180);
   }
 });
+
 trackingCode.addEventListener("input",()=>{trackingCode.value=trackingCode.value.replace(/\D/g,"").slice(0,6)});
 trackingForm.addEventListener("submit",async event=>{
   event.preventDefault();if(guestRequestBusy)return;
